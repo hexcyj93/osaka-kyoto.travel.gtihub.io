@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Osaka Trip Dashboard</title>
+
+<style>
+:root{
+    --bg:#f6f7fb;
+    --card:#ffffff;
+    --text:#111827;
+    --sub:#6b7280;
+    --line:#e5e7eb;
+    --primary:#2563eb;
+    --success:#10b981;
+    --option:#f59e0b;
+}
+
+@media (prefers-color-scheme: dark){
+    :root{
+        --bg:#0f172a;
+        --card:#1e293b;
+        --text:#f8fafc;
+        --sub:#94a3b8;
+        --line:#334155;
+    }
+}
+
+*{
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+}
+
+body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+    padding:20px;
+}
+
+.container{
+    max-width:1000px;
+    margin:auto;
+}
+
+.header{
+    margin-bottom:24px;
+}
+
+.header h1{
+    font-size:32px;
+}
+
+.header p{
+    color:var(--sub);
+    margin-top:8px;
+}
+
+.kpis{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+    gap:12px;
+    margin-bottom:24px;
+}
+
+.kpi{
+    background:var(--card);
+    padding:18px;
+    border-radius:16px;
+    box-shadow:0 2px 8px rgba(0,0,0,0.05);
+}
+
+.kpi .label{
+    color:var(--sub);
+    font-size:14px;
+}
+
+.kpi .value{
+    font-size:26px;
+    font-weight:700;
+    margin-top:5px;
+}
+
+.section-title{
+    font-size:22px;
+    margin:30px 0 15px;
+}
+
+.timeline{
+    position:relative;
+}
+
+.timeline::before{
+    content:'';
+    position:absolute;
+    left:16px;
+    top:0;
+    bottom:0;
+    width:2px;
+    background:var(--line);
+}
+
+.item{
+    position:relative;
+    margin-left:40px;
+    margin-bottom:14px;
+    background:var(--card);
+    padding:16px;
+    border-radius:14px;
+    box-shadow:0 2px 8px rgba(0,0,0,0.05);
+}
+
+.item::before{
+    content:'';
+    position:absolute;
+    left:-32px;
+    top:20px;
+    width:12px;
+    height:12px;
+    border-radius:50%;
+    background:var(--primary);
+}
+
+.time{
+    font-weight:700;
+    margin-bottom:5px;
+}
+
+.status{
+    display:inline-block;
+    margin-top:8px;
+    padding:4px 10px;
+    border-radius:20px;
+    font-size:12px;
+    font-weight:600;
+}
+
+.confirmed{
+    background:#dcfce7;
+    color:#166534;
+}
+
+.option{
+    background:#fef3c7;
+    color:#92400e;
+}
+
+.option-group{
+    margin-bottom:20px;
+}
+
+.option-title{
+    font-size:18px;
+    font-weight:700;
+    margin-bottom:12px;
+}
+
+.option-cards{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:12px;
+}
+
+.option-card{
+    background:var(--card);
+    padding:16px;
+    border-radius:14px;
+    border:2px solid transparent;
+    cursor:pointer;
+    transition:.2s;
+}
+
+.option-card:hover{
+    border-color:var(--primary);
+}
+
+.option-card.selected{
+    border-color:var(--primary);
+    background:#eff6ff;
+}
+
+.option-card h4{
+    margin-bottom:8px;
+}
+
+.option-card a{
+    text-decoration:none;
+    color:var(--primary);
+    font-size:14px;
+}
+
+.progress-wrap{
+    background:var(--card);
+    padding:20px;
+    border-radius:16px;
+}
+
+.progress{
+    height:12px;
+    background:#e5e7eb;
+    border-radius:20px;
+    overflow:hidden;
+    margin-top:10px;
+}
+
+.bar{
+    width:45%;
+    height:100%;
+    background:linear-gradient(90deg,#2563eb,#60a5fa);
+}
+
+.footer{
+    text-align:center;
+    color:var(--sub);
+    padding:40px 0;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="header">
+    <h1>✈️ Osaka Trip</h1>
+    <p>2026.12.20 일정 관리</p>
+</div>
+
+<div class="kpis">
+    <div class="kpi">
+        <div class="label">여행일</div>
+        <div class="value">Day 1</div>
+    </div>
+
+    <div class="kpi">
+        <div class="label">확정 일정</div>
+        <div class="value">8건</div>
+    </div>
+
+    <div class="kpi">
+        <div class="label">선택 옵션</div>
+        <div class="value">10건</div>
+    </div>
+
+    <div class="kpi">
+        <div class="label">현재 상태</div>
+        <div class="value">준비 완료</div>
+    </div>
+</div>
+
+<h2 class="section-title">📍 타임라인</h2>
+
+<div class="timeline">
+
+<div class="item">
+    <div class="time">05:00</div>
+    <div>출발</div>
+    <span class="status confirmed">확정</span>
+</div>
+
+<div class="item">
+    <div class="time">06:00</div>
+    <div>인천공항 도착</div>
+    <span class="status confirmed">확정</span>
+</div>
+
+<div class="item">
+    <div class="time">08:55</div>
+    <div>비행기 출발</div>
+    <span class="status confirmed">확정</span>
+</div>
+
+<div class="item">
+    <div class="time">10:45</div>
+    <div>간사이공항 도착</div>
+    <span class="status confirmed">확정</span>
+</div>
+
+<div class="item">
+    <div class="time">12:00</div>
+    <div>입국수속 완료</div>
+    <span class="status confirmed">확정</span>
+</div>
+
+<div class="item">
+    <div class="time">15:30</div>
+    <div>도톤보리 리버크루즈 예약</div>
+    <span class="status confirmed">확정</span>
+</div>
+
+<div class="item">
+    <div class="time">18:00</div>
+    <div>신세카이 전망대 야경</div>
+    <span class="status confirmed">확정</span>
+</div>
+
+<div class="item">
+    <div class="time">21:30</div>
+    <div>오사카 리버크루즈</div>
+    <span class="status confirmed">확정</span>
+</div>
+
+</div>
+
+<h2 class="section-title">🚆 공항 → 난바 이동</h2>
+
+<div class="option-group">
+    <div class="option-cards">
+        <div class="option-card selectable">
+            <h4>라피트 특급</h4>
+            <p>난바까지 가장 빠른 이동</p>
+        </div>
+
+        <div class="option-card selectable">
+            <h4>고속전철</h4>
+            <p>가성비 이동</p>
+        </div>
+
+        <div class="option-card selectable">
+            <h4>공항 리무진</h4>
+            <p>짐이 많을 때 추천</p>
+        </div>
+    </div>
+</div>
+
+<h2 class="section-title">🍜 점심 선택</h2>
+
+<div class="option-cards">
+
+<div class="option-card selectable">
+    <h4>장어덮밥</h4>
+    <p>우나기야 하나마치</p>
+    <br>
+    <a href="https://maps.app.goo.gl/rCdGBFDzgzD3Aeyk7" target="_blank">
+        지도 열기 →
+    </a>
+</div>
+
+<div class="option-card selectable">
+    <h4>우동</h4>
+    <p>도톤보리 이마이 본점</p>
+    <br>
+    <a href="https://maps.app.goo.gl/zpyUXC8wB72BFbQ48" target="_blank">
+        지도 열기 →
+    </a>
+</div>
+
+<div class="option-card selectable">
+    <h4>라멘</h4>
+</div>
+
+<div class="option-card selectable">
+    <h4>규카츠</h4>
+</div>
+
+<div class="option-card selectable">
+    <h4>스키야키</h4>
+</div>
+
+</div>
+
+<h2 class="section-title">☕ 오후 일정</h2>
+
+<div class="option-cards">
+    <div class="option-card selectable">
+        <h4>도톤보리 산책 + 카페</h4>
+    </div>
+
+    <div class="option-card selectable">
+        <h4>덴노지 동물원</h4>
+    </div>
+</div>
+
+<h2 class="section-title">🍺 저녁 식사</h2>
+
+<div class="option-cards">
+    <div class="option-card selectable">
+        <h4>이자카야</h4>
+    </div>
+
+    <div class="option-card selectable">
+        <h4>쿠시카츠</h4>
+    </div>
+</div>
+
+<h2 class="section-title">📊 일정 진행도</h2>
+
+<div class="progress-wrap">
+    <div>여행 계획 정리 진행률 45%</div>
+    <div class="progress">
+        <div class="bar"></div>
+    </div>
+</div>
+
+<div class="footer">
+    Osaka Travel Planner
+</div>
+
+</div>
+
+<script>
+document.querySelectorAll('.selectable').forEach(card=>{
+    card.addEventListener('click',()=>{
+        const group = card.parentElement;
+        group.querySelectorAll('.selectable')
+            .forEach(c=>c.classList.remove('selected'));
+        card.classList.add('selected');
+    });
+});
+</script>
+
+</body>
+</html>
