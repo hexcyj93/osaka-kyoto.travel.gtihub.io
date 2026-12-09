@@ -1,414 +1,1952 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ko">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Osaka Trip Dashboard</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Osaka Trip · 여행 플래너</title>
 
 <style>
-:root{
-    --bg:#f6f7fb;
-    --card:#ffffff;
-    --text:#111827;
-    --sub:#6b7280;
-    --line:#e5e7eb;
-    --primary:#2563eb;
-    --success:#10b981;
-    --option:#f59e0b;
+:root {
+  color-scheme: light;
+  --bg: #f6f8fc;
+  --card: #fff;
+  --ink: #17243c;
+  --muted: #64748b;
+  --line: #e3eaf3;
+  --blue: #2865e8;
+  --soft: #edf4ff;
+  --green: #087f5b;
 }
 
-@media (prefers-color-scheme: dark){
-    :root{
-        --bg:#0f172a;
-        --card:#1e293b;
-        --text:#f8fafc;
-        --sub:#94a3b8;
-        --line:#334155;
-    }
+* {
+  box-sizing: border-box;
 }
 
-*{
-    box-sizing:border-box;
-    margin:0;
-    padding:0;
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 15px/1.55 system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
 
-body{
-    background:var(--bg);
-    color:var(--text);
-    font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
-    padding:20px;
+button, input, textarea, select {
+  font: inherit;
 }
 
-.container{
-    max-width:1000px;
-    margin:auto;
+button {
+  cursor: pointer;
 }
 
-.header{
-    margin-bottom:24px;
+a {
+  color: var(--blue);
 }
 
-.header h1{
-    font-size:32px;
+.wrap {
+  max-width: 1050px;
+  margin: auto;
+  padding: 18px;
 }
 
-.header p{
-    color:var(--sub);
-    margin-top:8px;
+.hero {
+  background: linear-gradient(125deg, #2865e8, #6e9ef6);
+  color: white;
+  border-radius: 24px;
+  padding: 26px;
+  margin-bottom: 16px;
 }
 
-.kpis{
-    display:grid;
-    grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
-    gap:12px;
-    margin-bottom:24px;
+.hero h1 {
+  margin: 0;
+  font-size: 30px;
 }
 
-.kpi{
-    background:var(--card);
-    padding:18px;
-    border-radius:16px;
-    box-shadow:0 2px 8px rgba(0,0,0,0.05);
+.hero p {
+  margin: 5px 0 0;
+  opacity: .9;
 }
 
-.kpi .label{
-    color:var(--sub);
-    font-size:14px;
+.top {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin: 14px 0;
 }
 
-.kpi .value{
-    font-size:26px;
-    font-weight:700;
-    margin-top:5px;
+.box, .card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  padding: 16px;
 }
 
-.section-title{
-    font-size:22px;
-    margin:30px 0 15px;
+.box small {
+  display: block;
+  color: var(--muted);
 }
 
-.timeline{
-    position:relative;
+.box strong {
+  font-size: 20px;
 }
 
-.timeline::before{
-    content:'';
-    position:absolute;
-    left:16px;
-    top:0;
-    bottom:0;
-    width:2px;
-    background:var(--line);
+.tabs, .toolbar {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 18px 0;
 }
 
-.item{
-    position:relative;
-    margin-left:40px;
-    margin-bottom:14px;
-    background:var(--card);
-    padding:16px;
-    border-radius:14px;
-    box-shadow:0 2px 8px rgba(0,0,0,0.05);
+.tabs button,
+.toolbar button,
+.btn {
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  padding: 9px 13px;
+  border-radius: 11px;
 }
 
-.item::before{
-    content:'';
-    position:absolute;
-    left:-32px;
-    top:20px;
-    width:12px;
-    height:12px;
-    border-radius:50%;
-    background:var(--primary);
+.tabs button.active,
+.toolbar button.active,
+.btn.primary {
+  background: var(--blue);
+  color: white;
+  border-color: var(--blue);
 }
 
-.time{
-    font-weight:700;
-    margin-bottom:5px;
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(260px, 1fr);
+  gap: 18px;
 }
 
-.status{
-    display:inline-block;
-    margin-top:8px;
-    padding:4px 10px;
-    border-radius:20px;
-    font-size:12px;
-    font-weight:600;
+.timeline {
+  border-left: 2px solid #cbdaf6;
+  margin-left: 12px;
+  padding-left: 23px;
 }
 
-.confirmed{
-    background:#dcfce7;
-    color:#166534;
+.event {
+  position: relative;
+  margin-bottom: 14px;
 }
 
-.option{
-    background:#fef3c7;
-    color:#92400e;
+.event:before {
+  content: '';
+  position: absolute;
+  left: -32px;
+  top: 22px;
+  width: 14px;
+  height: 14px;
+  border: 3px solid var(--bg);
+  border-radius: 50%;
+  background: var(--blue);
 }
 
-.option-group{
-    margin-bottom:20px;
+.event.next .card {
+  outline: 2px solid #f59e0b;
 }
 
-.option-title{
-    font-size:18px;
-    font-weight:700;
-    margin-bottom:12px;
+.event.dragging {
+  opacity: .45;
 }
 
-.option-cards{
-    display:grid;
-    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
-    gap:12px;
+.event h3 {
+  margin: 3px 0 4px;
+  font-size: 18px;
 }
 
-.option-card{
-    background:var(--card);
-    padding:16px;
-    border-radius:14px;
-    border:2px solid transparent;
-    cursor:pointer;
-    transition:.2s;
+.time {
+  color: var(--blue);
+  font-weight: 800;
 }
 
-.option-card:hover{
-    border-color:var(--primary);
+.badge {
+  font-size: 12px;
+  color: var(--green);
+  background: #e3f8ee;
+  border-radius: 20px;
+  padding: 3px 9px;
 }
 
-.option-card.selected{
-    border-color:var(--primary);
-    background:#eff6ff;
+.option {
+  display: flex;
+  gap: 9px;
+  align-items: flex-start;
+  padding: 10px;
+  margin: 7px 0;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  cursor: pointer;
 }
 
-.option-card h4{
-    margin-bottom:8px;
+.option:has(input:checked) {
+  background: var(--soft);
+  border-color: var(--blue);
 }
 
-.option-card a{
-    text-decoration:none;
-    color:var(--primary);
-    font-size:14px;
+.option input {
+  margin-top: 5px;
+  accent-color: var(--blue);
 }
 
-.progress-wrap{
-    background:var(--card);
-    padding:20px;
-    border-radius:16px;
+.option span {
+  flex: 1;
 }
 
-.progress{
-    height:12px;
-    background:#e5e7eb;
-    border-radius:20px;
-    overflow:hidden;
-    margin-top:10px;
+.option small {
+  display: block;
+  color: var(--muted);
 }
 
-.bar{
-    width:45%;
-    height:100%;
-    background:linear-gradient(90deg,#2563eb,#60a5fa);
+.row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: 10px;
 }
 
-.footer{
-    text-align:center;
-    color:var(--sub);
-    padding:40px 0;
+.muted {
+  color: var(--muted);
+}
+
+.tiny {
+  font-size: 12px;
+}
+
+.section {
+  margin: 0 0 12px;
+}
+
+.side .card {
+  margin-bottom: 13px;
+}
+
+.side h3 {
+  margin: 0 0 10px;
+}
+
+.pill {
+  display: inline-block;
+  padding: 4px 9px;
+  border-radius: 20px;
+  background: var(--soft);
+  color: var(--blue);
+  font-size: 12px;
+}
+
+.field {
+  width: 100%;
+  padding: 9px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--card);
+  color: var(--ink);
+}
+
+.photo {
+  width: 100%;
+  aspect-ratio: 4/3;
+  object-fit: cover;
+  border-radius: 10px;
+}
+
+.photos {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.photoitem {
+  position: relative;
+}
+
+.photoitem button {
+  position: absolute;
+  right: 4px;
+  top: 4px;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.notice {
+  background: #fff8e8;
+  border: 1px solid #ffe0a3;
+  border-radius: 12px;
+  padding: 11px;
+  font-size: 13px;
+  color: #775000;
+  margin: 10px 0;
+}
+
+.stack > * + * {
+  margin-top: 9px;
+}
+
+h2 {
+  font-size: 20px;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible {
+  outline: 3px solid #f59e0b;
+  outline-offset: 2px;
+}
+
+@media (max-width: 720px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+
+  .top {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .hero {
+    padding: 20px;
+  }
+
+  .wrap {
+    padding: 12px;
+  }
+
+  .tabs {
+    flex-wrap: nowrap;
+    overflow: auto;
+  }
+
+  .tabs button {
+    flex: 0 0 auto;
+  }
+
+  .side {
+    order: -1;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #101827;
+    --card: #1c293b;
+    --ink: #edf3ff;
+    --muted: #a6b7cd;
+    --line: #35465e;
+    --soft: #233d65;
+    --blue: #86b5ff;
+    --green: #74e4b5;
+  }
+
+  .hero {
+    background: linear-gradient(125deg, #194b9d, #334b80);
+  }
+
+  .badge {
+    background: #183e32;
+  }
+
+  .notice {
+    background: #3c3020;
+    color: #ffe3a6;
+    border-color: #68512c;
+  }
 }
 </style>
 </head>
 
 <body>
 
-<div class="container">
+<main class="wrap">
 
-<div class="header">
+  <header class="hero">
     <h1>✈️ Osaka Trip</h1>
-    <p>2026.12.20 일정 관리</p>
-</div>
+    <p>12월 20일 ~ 24일 · 4박 5일 · 나만의 여행 노트</p>
+  </header>
 
-<div class="kpis">
-    <div class="kpi">
-        <div class="label">여행일</div>
-        <div class="value">Day 1</div>
+  <div class="top">
+
+    <div class="box">
+      <small>여행 날짜</small>
+      <strong id="dayStat">Day 1 / 5</strong>
     </div>
 
-    <div class="kpi">
-        <div class="label">확정 일정</div>
-        <div class="value">8건</div>
+    <div class="box">
+      <small>선택 완료</small>
+      <strong id="choiceStat">0 / 4</strong>
     </div>
 
-    <div class="kpi">
-        <div class="label">선택 옵션</div>
-        <div class="value">10건</div>
+    <div class="box">
+      <small>예상 비용</small>
+      <strong id="costStat">¥0</strong>
     </div>
 
-    <div class="kpi">
-        <div class="label">현재 상태</div>
-        <div class="value">준비 완료</div>
+    <div class="box">
+      <small>다음 일정</small>
+      <strong id="nextStat">-</strong>
     </div>
-</div>
 
-<h2 class="section-title">📍 타임라인</h2>
+  </div>
 
-<div class="timeline">
+  <nav class="tabs" id="tabs" aria-label="여행 날짜"></nav>
 
-<div class="item">
-    <div class="time">05:00</div>
-    <div>출발</div>
-    <span class="status confirmed">확정</span>
-</div>
+  <div class="toolbar">
+    <button id="plannerBtn" class="active">🗓 플래너</button>
+    <button id="albumBtn">📷 여행 앨범</button>
+    <button id="routeBtn">🗺 오늘의 경로</button>
+    <button id="resetBtn">↺ 선택 초기화</button>
+  </div>
 
-<div class="item">
-    <div class="time">06:00</div>
-    <div>인천공항 도착</div>
-    <span class="status confirmed">확정</span>
-</div>
+  <div id="planner">
 
-<div class="item">
-    <div class="time">08:55</div>
-    <div>비행기 출발</div>
-    <span class="status confirmed">확정</span>
-</div>
+    <div class="grid">
 
-<div class="item">
-    <div class="time">10:45</div>
-    <div>간사이공항 도착</div>
-    <span class="status confirmed">확정</span>
-</div>
+      <section>
 
-<div class="item">
-    <div class="time">12:00</div>
-    <div>입국수속 완료</div>
-    <span class="status confirmed">확정</span>
-</div>
+        <h2 class="section" id="dayTitle">Day 1</h2>
 
-<div class="item">
-    <div class="time">15:30</div>
-    <div>도톤보리 리버크루즈 예약</div>
-    <span class="status confirmed">확정</span>
-</div>
+        <p class="muted tiny">
+          일정을 길게 누르거나 드래그해서 순서를 변경할 수 있어요.
+          시간은 원래 입력값을 유지합니다.
+        </p>
 
-<div class="item">
-    <div class="time">18:00</div>
-    <div>신세카이 전망대 야경</div>
-    <span class="status confirmed">확정</span>
-</div>
+        <div class="timeline" id="timeline"></div>
 
-<div class="item">
-    <div class="time">21:30</div>
-    <div>오사카 리버크루즈</div>
-    <span class="status confirmed">확정</span>
-</div>
+      </section>
 
-</div>
+      <aside class="side">
 
-<h2 class="section-title">🚆 공항 → 난바 이동</h2>
-
-<div class="option-group">
-    <div class="option-cards">
-        <div class="option-card selectable">
-            <h4>라피트 특급</h4>
-            <p>난바까지 가장 빠른 이동</p>
+        <div class="card">
+          <h3>✅ 오늘의 선택</h3>
+          <div id="summary" class="stack"></div>
         </div>
 
-        <div class="option-card selectable">
-            <h4>고속전철</h4>
-            <p>가성비 이동</p>
+        <div class="card">
+
+          <h3>💴 예상 비용</h3>
+
+          <div id="expenses" class="stack"></div>
+
+          <p>
+            <strong id="totalCost">¥0</strong>
+            <span class="muted tiny">
+              (입력된 비용만 합산)
+            </span>
+          </p>
+
+          <label class="tiny" for="manualCost">
+            기타 비용 (엔)
+          </label>
+
+          <input
+            class="field"
+            id="manualCost"
+            type="number"
+            min="0"
+            max="100000000"
+            step="1"
+            placeholder="예: 2000"
+          >
+
         </div>
 
-        <div class="option-card selectable">
-            <h4>공항 리무진</h4>
-            <p>짐이 많을 때 추천</p>
+        <div class="card">
+
+          <h3>🌤 날씨</h3>
+
+          <div id="weather" class="muted">
+            조회 전
+          </div>
+
+          <button class="btn" id="weatherBtn">
+            날씨 조회
+          </button>
+
+          <p class="tiny muted">
+            오사카 기준 · Open-Meteo · 온라인 필요
+          </p>
+
         </div>
+
+        <div class="card">
+
+          <h3>💱 환율</h3>
+
+          <div id="fx" class="muted">
+            조회 전
+          </div>
+
+          <button class="btn" id="fxBtn">
+            환율 조회
+          </button>
+
+          <p class="tiny muted">
+            JPY → KRW · Frankfurter · 온라인 필요
+          </p>
+
+        </div>
+
+        <div class="card">
+
+          <h3>📝 여행 메모</h3>
+
+          <textarea
+            id="memo"
+            class="field"
+            rows="4"
+            placeholder="준비물, 예약번호, 기억할 것..."
+          ></textarea>
+
+          <p class="tiny muted">
+            이 기기에 자동 저장됩니다.
+          </p>
+
+        </div>
+
+        <div class="card">
+
+          <h3>📷 사진 추가</h3>
+
+          <input
+            id="photoInput"
+            type="file"
+            accept="image/*"
+            multiple
+          >
+
+          <p class="tiny muted">
+            사진은 브라우저 내 저장소(IndexedDB)에만 보관됩니다.
+            브라우저 데이터 삭제 시 사라질 수 있어요.
+          </p>
+
+        </div>
+
+      </aside>
+
     </div>
-</div>
 
-<h2 class="section-title">🍜 점심 선택</h2>
+  </div>
 
-<div class="option-cards">
+  <section id="album" class="hidden">
 
-<div class="option-card selectable">
-    <h4>장어덮밥</h4>
-    <p>우나기야 하나마치</p>
-    <br>
-    <a href="https://maps.app.goo.gl/rCdGBFDzgzD3Aeyk7" target="_blank">
-        지도 열기 →
-    </a>
-</div>
+    <h2>📷 여행 앨범</h2>
 
-<div class="option-card selectable">
-    <h4>우동</h4>
-    <p>도톤보리 이마이 본점</p>
-    <br>
-    <a href="https://maps.app.goo.gl/zpyUXC8wB72BFbQ48" target="_blank">
-        지도 열기 →
-    </a>
-</div>
+    <p class="muted">
+      날짜별 사진과 여행 메모를 모아보세요.
+    </p>
 
-<div class="option-card selectable">
-    <h4>라멘</h4>
-</div>
+    <div id="albumContent"></div>
 
-<div class="option-card selectable">
-    <h4>규카츠</h4>
-</div>
+  </section>
 
-<div class="option-card selectable">
-    <h4>스키야키</h4>
-</div>
+  <footer class="muted tiny" style="padding:24px 0">
+    Osaka Trip Planner · GitHub Pages에서 실행 가능 · 개인 브라우저에 데이터 저장
+  </footer>
 
-</div>
-
-<h2 class="section-title">☕ 오후 일정</h2>
-
-<div class="option-cards">
-    <div class="option-card selectable">
-        <h4>도톤보리 산책 + 카페</h4>
-    </div>
-
-    <div class="option-card selectable">
-        <h4>덴노지 동물원</h4>
-    </div>
-</div>
-
-<h2 class="section-title">🍺 저녁 식사</h2>
-
-<div class="option-cards">
-    <div class="option-card selectable">
-        <h4>이자카야</h4>
-    </div>
-
-    <div class="option-card selectable">
-        <h4>쿠시카츠</h4>
-    </div>
-</div>
-
-<h2 class="section-title">📊 일정 진행도</h2>
-
-<div class="progress-wrap">
-    <div>여행 계획 정리 진행률 45%</div>
-    <div class="progress">
-        <div class="bar"></div>
-    </div>
-</div>
-
-<div class="footer">
-    Osaka Travel Planner
-</div>
-
-</div>
+</main>
 
 <script>
-document.querySelectorAll('.selectable').forEach(card=>{
-    card.addEventListener('click',()=>{
-        const group = card.parentElement;
-        group.querySelectorAll('.selectable')
-            .forEach(c=>c.classList.remove('selected'));
-        card.classList.add('selected');
+'use strict';
+
+/* ==========================================
+   1. 여행 기본 설정
+========================================== */
+
+const year = 2026;
+
+const dates = [20, 21, 22, 23, 24];
+
+const hotel = '호텔 에스프레소 사우스 투';
+
+const hotelMap =
+  'https://maps.app.goo.gl/4Sn2GXA2JLj3vMkm6';
+
+
+/* ==========================================
+   2. 여행 일정 원본 데이터
+========================================== */
+
+const data = [
+
+  // DAY 1 : 12월 20일
+
+  [
+
+    {
+      id: 'd1a',
+      time: '05:00',
+      title: '출발'
+    },
+
+    {
+      id: 'd1b',
+      time: '06:00',
+      title: '인천공항 도착'
+    },
+
+    {
+      id: 'd1c',
+      time: '08:55',
+      title: '비행기 출발'
+    },
+
+    {
+      id: 'd1d',
+      time: '10:45',
+      title: '간사이 공항 도착'
+    },
+
+    {
+      id: 'd1e',
+      time: '12:00',
+      title: '입국수속 / 짐찾기 완료'
+    },
+
+    {
+      id: 'd1f',
+      time: '13:20',
+      title: '난바역 · 숙소 도착',
+      place: hotel,
+      map: hotelMap,
+
+      group: '옵션 A · 이동수단',
+
+      options: [
+        {
+          name: '라피트 고속 열차 이용'
+        },
+        {
+          name: '고속 전철 이용'
+        },
+        {
+          name: '공항 리무진 이용'
+        }
+      ]
+    },
+
+    {
+      id: 'd1g',
+      time: '14:00',
+      title: '점심 식사',
+
+      group: '옵션 B · 점심 메뉴',
+
+      options: [
+
+        {
+          name: '장어덮밥',
+          place: '우나기야 하나마치 신사이바시',
+          map: 'https://maps.app.goo.gl/rCdGBFDzgzD3Aeyk7'
+        },
+
+        {
+          name: '우동',
+          place: '도톤보리 이마이 본점',
+          map: 'https://maps.app.goo.gl/zpyUXC8wB72BFbQ48'
+        },
+
+        {
+          name: '라멘'
+        },
+
+        {
+          name: '규카츠'
+        },
+
+        {
+          name: '스키야키'
+        }
+
+      ]
+    },
+
+    {
+      id: 'd1h',
+      time: '15:30',
+      title: '도톤보리 리버 크루즈 예약'
+    },
+
+    {
+      id: 'd1i',
+      time: '16:00',
+      title: '오후 일정',
+
+      group: '옵션 C · 오후',
+
+      options: [
+
+        {
+          name: '도톤보리 구경 및 카페'
+        },
+
+        {
+          name: '덴노지 동물원'
+        }
+
+      ]
+    },
+
+    {
+      id: 'd1j',
+      time: '18:00',
+      title: '신세카이 전망대 야경 구경'
+    },
+
+    {
+      id: 'd1k',
+      time: '19:00',
+      title: '저녁 식사',
+
+      group: '옵션 D · 저녁',
+
+      options: [
+
+        {
+          name: '이자카야'
+        },
+
+        {
+          name: '쿠시카츠'
+        }
+
+      ]
+    },
+
+    {
+      id: 'd1l',
+      time: '21:30',
+      title: '오사카 리버크루즈'
+    }
+
+  ],
+
+  // DAY 2
+  [],
+
+  // DAY 3
+  [],
+
+  // DAY 4
+  [],
+
+  // DAY 5
+  []
+
+];
+
+
+/* ==========================================
+   3. 로컬 저장소
+========================================== */
+
+const key = 'osaka-trip-v3';
+
+let state = {
+  day: 0,
+  choices: {},
+  costs: {},
+  manual: {},
+  notes: {},
+  orders: {}
+};
+
+try {
+
+  const s = JSON.parse(
+    localStorage.getItem(key) || '{}'
+  );
+
+  if (s && typeof s === 'object') {
+    state = {
+      ...state,
+      ...s
+    };
+  }
+
+} catch (error) {
+  console.warn('저장된 데이터 읽기 실패', error);
+}
+
+state.day = Math.max(
+  0,
+  Math.min(4, Number(state.day) || 0)
+);
+
+const $ = id => document.getElementById(id);
+
+const yen = n =>
+  '¥' + Math.round(n).toLocaleString('ja-JP');
+
+const save = () => {
+
+  try {
+
+    localStorage.setItem(
+      key,
+      JSON.stringify(state)
+    );
+
+  } catch (error) {
+
+    console.warn('자동 저장 실패', error);
+
+  }
+
+};
+
+
+/* ==========================================
+   4. HTML 안전 처리
+========================================== */
+
+const esc = s =>
+  String(s ?? '').replace(
+    /[&<>"']/g,
+    c => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;'
+    }[c])
+  );
+
+const validUrl = u =>
+  typeof u === 'string' &&
+  /^https:\/\/(maps\.app\.goo\.gl|www\.google\.com)\//.test(u);
+
+const link = (u, text = '📍 지도') =>
+  validUrl(u)
+    ? `<a href="${esc(u)}"
+          target="_blank"
+          rel="noopener noreferrer">${text}</a>`
+    : '';
+
+
+/* ==========================================
+   5. 일정 데이터 처리
+========================================== */
+
+function events() {
+
+  const original = data[state.day];
+
+  const order = state.orders[state.day];
+
+  if (!Array.isArray(order)) {
+    return original;
+  }
+
+  return [...original].sort((a, b) => {
+
+    let x = order.indexOf(a.id);
+    let y = order.indexOf(b.id);
+
+    return (
+      (x < 0 ? 999 : x) -
+      (y < 0 ? 999 : y)
+    );
+
+  });
+
+}
+
+function chosen(e) {
+
+  let i = Number(state.choices[e.id]);
+
+  return (
+    Number.isInteger(i) &&
+    i >= 0 &&
+    i < (e.options || []).length
+  )
+    ? e.options[i]
+    : null;
+
+}
+
+function cost(e) {
+
+  return Math.max(
+    0,
+    Math.min(
+      1e8,
+      Number(state.costs[e.id]) || 0
+    )
+  );
+
+}
+
+function manual() {
+
+  return Math.max(
+    0,
+    Math.min(
+      1e8,
+      Number(state.manual[state.day]) || 0
+    )
+  );
+
+}
+
+function total() {
+
+  return events().reduce(
+    (n, e) => n + cost(e),
+    manual()
+  );
+
+}
+
+function dateLabel(i) {
+  return `12/${dates[i]}`;
+}
+
+
+/* ==========================================
+   6. 메인 화면 렌더링
+========================================== */
+
+function render() {
+
+  const day = state.day;
+
+  $('tabs').innerHTML = dates.map(
+    (d, i) => `
+
+      <button
+        type="button"
+        data-day="${i}"
+        class="${day === i ? 'active' : ''}"
+      >
+        Day ${i + 1} · 12/${d}
+      </button>
+
+    `
+  ).join('');
+
+  $('dayTitle').textContent =
+    `Day ${day + 1} · ${dateLabel(day)}`;
+
+  $('dayStat').textContent =
+    `Day ${day + 1} / 5`;
+
+  const list = events();
+
+  if (!list.length) {
+
+    $('timeline').innerHTML = `
+
+      <div class="card">
+
+        <h3>아직 등록된 일정이 없어요</h3>
+
+        <p class="muted">
+          Day 2~5는 원본 일정이 없어 빈 상태로 두었습니다.
+          HTML의 data 배열에 일정을 추가할 수 있습니다.
+        </p>
+
+      </div>
+
+    `;
+
+  } else {
+
+    $('timeline').innerHTML = list.map(e => `
+
+      <article
+        class="event"
+        draggable="true"
+        data-id="${esc(e.id)}"
+      >
+
+        <div class="card">
+
+          <div class="row" style="margin-top:0">
+
+            <span class="time">
+              ${esc(e.time)}
+            </span>
+
+            <span class="badge">
+              ${e.options ? '선택 필요' : '확정'}
+            </span>
+
+            <span
+              class="tiny muted"
+              style="margin-left:auto"
+            >
+              ⠿ 이동
+            </span>
+
+          </div>
+
+          <h3>${esc(e.title)}</h3>
+
+          ${
+            e.place
+              ? `<div class="muted">${esc(e.place)}</div>`
+              : ''
+          }
+
+          ${
+            e.map
+              ? `<div class="row">${link(e.map)}</div>`
+              : ''
+          }
+
+          ${
+            e.options
+              ? `
+
+                <p class="tiny muted">
+                  ${esc(e.group)} · 하나를 선택하세요
+                </p>
+
+                ${e.options.map((o, i) => `
+
+                  <label class="option">
+
+                    <input
+                      type="radio"
+                      name="${esc(e.id)}"
+                      data-choice="${esc(e.id)}"
+                      value="${i}"
+                      ${
+                        state.choices[e.id] === i
+                          ? 'checked'
+                          : ''
+                      }
+                    >
+
+                    <span>
+
+                      <b>${esc(o.name)}</b>
+
+                      ${
+                        o.place
+                          ? `<small>${esc(o.place)}</small>`
+                          : ''
+                      }
+
+                      ${
+                        o.map
+                          ? `<small>${link(o.map, '지도 열기 ↗')}</small>`
+                          : ''
+                      }
+
+                    </span>
+
+                  </label>
+
+                `).join('')}
+
+              `
+              : ''
+          }
+
+          <div class="row">
+
+            <label
+              class="tiny muted"
+              for="cost-${esc(e.id)}"
+            >
+              예상 비용 (¥)
+            </label>
+
+            <input
+              id="cost-${esc(e.id)}"
+              data-cost="${esc(e.id)}"
+              class="field"
+              style="max-width:130px"
+              type="number"
+              min="0"
+              max="100000000"
+              step="1"
+              value="${cost(e) || ''}"
+              placeholder="미입력"
+            >
+
+          </div>
+
+        </div>
+
+      </article>
+
+    `).join('');
+
+  }
+
+  $('manualCost').value =
+    state.manual[day] ?? '';
+
+  $('memo').value =
+    state.notes[day] ?? '';
+
+  update();
+
+  bindDrag();
+
+}
+
+
+/* ==========================================
+   7. 현재 시간 기준 다음 일정
+========================================== */
+
+function nextEvent() {
+
+  const now = new Date();
+
+  if (
+    now.getFullYear() !== year ||
+    now.getMonth() !== 11 ||
+    now.getDate() !== dates[state.day]
+  ) {
+    return null;
+  }
+
+  const hh = now.toTimeString().slice(0, 5);
+
+  return [...events()]
+    .filter(e => e.time >= hh)
+    .sort((a, b) =>
+      a.time.localeCompare(b.time)
+    )[0] || null;
+
+}
+
+
+/* ==========================================
+   8. 선택 요약 및 비용 업데이트
+========================================== */
+
+function update() {
+
+  const list = events();
+
+  const choices = list.filter(e => e.options);
+
+  const done = choices.filter(e => chosen(e));
+
+  $('choiceStat').textContent =
+    `${done.length} / ${choices.length}`;
+
+  $('costStat').textContent =
+    yen(total());
+
+  $('totalCost').textContent =
+    yen(total());
+
+  $('summary').innerHTML = choices.length
+
+    ? choices.map(e => `
+
+        <div>
+
+          <span class="pill">
+            ${esc(e.time)}
+          </span>
+
+          <b>${esc(e.title)}</b>
+
+          <div class="muted">
+            ${esc(chosen(e)?.name || '미선택')}
+          </div>
+
+        </div>
+
+      `).join('')
+
+    : '<p class="muted">선택할 옵션이 없습니다.</p>';
+
+  $('expenses').innerHTML =
+
+    list
+      .filter(e => cost(e) > 0)
+      .map(e => `
+
+        <div>
+
+          ${esc(e.title)}
+
+          <b style="float:right">
+            ${yen(cost(e))}
+          </b>
+
+        </div>
+
+      `).join('')
+
+    +
+
+    (
+      manual()
+        ? `
+
+          <div>
+
+            기타
+
+            <b style="float:right">
+              ${yen(manual())}
+            </b>
+
+          </div>
+
+        `
+        : ''
+    )
+
+    ||
+
+    '<p class="muted">비용을 입력하면 합산됩니다.</p>';
+
+  const next = nextEvent();
+
+  $('nextStat').textContent =
+    next ? next.time : '해당 날짜 외';
+
+  document
+    .querySelectorAll('.event')
+    .forEach(el => {
+
+      el.classList.toggle(
+        'next',
+        el.dataset.id === next?.id
+      );
+
     });
+
+}
+
+
+/* ==========================================
+   9. 날짜 탭 전환
+========================================== */
+
+$('tabs').addEventListener('click', e => {
+
+  const b = e.target.closest('[data-day]');
+
+  if (!b) return;
+
+  state.day = Number(b.dataset.day);
+
+  save();
+
+  render();
+
+  if (!$('album').classList.contains('hidden')) {
+    renderAlbum();
+  }
+
 });
+
+
+/* ==========================================
+   10. 옵션 및 비용 변경
+========================================== */
+
+$('timeline').addEventListener('change', e => {
+
+  const t = e.target;
+
+  if (t.matches('[data-choice]')) {
+
+    state.choices[t.dataset.choice] =
+      Number(t.value);
+
+    save();
+
+    update();
+
+  }
+
+  if (t.matches('[data-cost]')) {
+
+    state.costs[t.dataset.cost] = Math.max(
+      0,
+      Math.min(
+        1e8,
+        Number(t.value) || 0
+      )
+    );
+
+    save();
+
+    update();
+
+  }
+
+});
+
+
+/* ==========================================
+   11. 기타 비용 및 메모
+========================================== */
+
+$('manualCost').addEventListener('input', e => {
+
+  state.manual[state.day] = Math.max(
+    0,
+    Math.min(
+      1e8,
+      Number(e.target.value) || 0
+    )
+  );
+
+  save();
+
+  update();
+
+});
+
+$('memo').addEventListener('input', e => {
+
+  state.notes[state.day] =
+    e.target.value.slice(0, 10000);
+
+  save();
+
+});
+
+
+/* ==========================================
+   12. 옵션 선택 초기화
+========================================== */
+
+$('resetBtn').addEventListener('click', () => {
+
+  if (
+    confirm('현재 날짜의 옵션 선택만 초기화할까요?')
+  ) {
+
+    events().forEach(e => {
+      delete state.choices[e.id];
+    });
+
+    save();
+
+    render();
+
+  }
+
+});
+
+
+/* ==========================================
+   13. 드래그 일정 정렬
+========================================== */
+
+let dragging = null;
+
+function bindDrag() {
+
+  document
+    .querySelectorAll('.event')
+    .forEach(el => {
+
+      el.addEventListener('dragstart', e => {
+
+        if (e.target.closest('input,a')) {
+
+          e.preventDefault();
+
+          return;
+
+        }
+
+        dragging = el.dataset.id;
+
+        el.classList.add('dragging');
+
+        e.dataTransfer.effectAllowed = 'move';
+
+      });
+
+      el.addEventListener('dragend', () => {
+
+        dragging = null;
+
+        el.classList.remove('dragging');
+
+      });
+
+      el.addEventListener('dragover', e => {
+        e.preventDefault();
+      });
+
+      el.addEventListener('drop', e => {
+
+        e.preventDefault();
+
+        const target = el.dataset.id;
+
+        if (!dragging || dragging === target) {
+          return;
+        }
+
+        let ids = events().map(x => x.id);
+
+        ids.splice(
+          ids.indexOf(dragging),
+          1
+        );
+
+        ids.splice(
+          ids.indexOf(target),
+          0,
+          dragging
+        );
+
+        state.orders[state.day] = ids;
+
+        save();
+
+        render();
+
+      });
+
+    });
+
+}
+
+
+/* ==========================================
+   14. Google Maps 경로
+========================================== */
+
+function route() {
+
+  const points = events()
+    .map(e =>
+      chosen(e)?.place ||
+      e.place ||
+      chosen(e)?.name
+    )
+    .filter(Boolean);
+
+  if (points.length < 2) {
+
+    alert(
+      '지도 경로를 만들려면 장소가 지정된 일정이 최소 2개 필요합니다.'
+    );
+
+    return;
+
+  }
+
+  const url =
+
+    'https://www.google.com/maps/dir/?api=1&origin='
+
+    + encodeURIComponent(points[0])
+
+    + '&destination='
+
+    + encodeURIComponent(points[points.length - 1])
+
+    +
+
+    (
+      points.length > 2
+
+        ? '&waypoints='
+          + encodeURIComponent(
+              points.slice(1, -1).join('|')
+            )
+
+        : ''
+    )
+
+    + '&travelmode=transit';
+
+  window.open(
+    url,
+    '_blank',
+    'noopener,noreferrer'
+  );
+
+}
+
+$('routeBtn').addEventListener('click', route);
+
+
+/* ==========================================
+   15. 플래너 / 앨범 모드
+========================================== */
+
+function mode(album) {
+
+  $('planner').classList.toggle(
+    'hidden',
+    album
+  );
+
+  $('album').classList.toggle(
+    'hidden',
+    !album
+  );
+
+  $('plannerBtn').classList.toggle(
+    'active',
+    !album
+  );
+
+  $('albumBtn').classList.toggle(
+    'active',
+    album
+  );
+
+  if (album) {
+    renderAlbum();
+  }
+
+}
+
+$('plannerBtn').addEventListener(
+  'click',
+  () => mode(false)
+);
+
+$('albumBtn').addEventListener(
+  'click',
+  () => mode(true)
+);
+
+// 여행 종료 후 앨범 모드 자동 전환
+
+if (
+  new Date() >= new Date(year, 11, 25)
+) {
+  mode(true);
+}
+
+
+/* ==========================================
+   16. 외부 API 공통 함수
+========================================== */
+
+async function fetchJson(url) {
+
+  const r = await fetch(url, {
+    signal: AbortSignal.timeout(10000)
+  });
+
+  if (!r.ok) {
+    throw Error('HTTP ' + r.status);
+  }
+
+  return r.json();
+
+}
+
+
+/* ==========================================
+   17. 오사카 날씨 조회
+========================================== */
+
+$('weatherBtn').addEventListener(
+  'click',
+  async () => {
+
+    const el = $('weather');
+
+    el.textContent = '조회 중...';
+
+    try {
+
+      const j = await fetchJson(
+
+        'https://api.open-meteo.com/v1/forecast'
+
+        + '?latitude=34.6937'
+
+        + '&longitude=135.5023'
+
+        + '&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max'
+
+        + '&timezone=Asia%2FTokyo'
+
+        + '&forecast_days=16'
+
+      );
+
+      const date =
+        `${year}-12-${dates[state.day]}`;
+
+      const i = j.daily.time.indexOf(date);
+
+      el.textContent = i < 0
+
+        ? '해당 날짜는 예보 제공 기간 밖입니다.'
+
+        : `${date} · `
+          + `${j.daily.temperature_2m_min[i]}~`
+          + `${j.daily.temperature_2m_max[i]}°C`
+          + ` · 최대 강수확률 `
+          + `${j.daily.precipitation_probability_max[i]}%`;
+
+    } catch (error) {
+
+      el.textContent =
+        '날씨를 불러오지 못했습니다. 인터넷 연결을 확인하세요.';
+
+    }
+
+  }
+);
+
+
+/* ==========================================
+   18. 엔화 환율 조회
+========================================== */
+
+$('fxBtn').addEventListener(
+  'click',
+  async () => {
+
+    const el = $('fx');
+
+    el.textContent = '조회 중...';
+
+    try {
+
+      const j = await fetchJson(
+
+        'https://api.frankfurter.dev/v1/latest'
+
+        + '?base=JPY'
+
+        + '&symbols=KRW'
+
+      );
+
+      const v = j.rates?.KRW;
+
+      if (!Number.isFinite(v)) {
+        throw Error('missing rate');
+      }
+
+      el.textContent =
+
+        `100엔 ≈ `
+        + `${Math.round(v * 100).toLocaleString('ko-KR')}원`
+        + ` · 기준일 ${j.date}`;
+
+    } catch (error) {
+
+      el.textContent =
+        '환율을 불러오지 못했습니다. 인터넷 연결을 확인하세요.';
+
+    }
+
+  }
+);
+
+
+/* ==========================================
+   19. 사진 저장소 IndexedDB
+========================================== */
+
+let dbPromise;
+
+function db() {
+
+  if (!('indexedDB' in window)) {
+
+    return Promise.reject(
+      Error('unsupported')
+    );
+
+  }
+
+  return dbPromise ??= new Promise(
+    (resolve, reject) => {
+
+      const r = indexedDB.open(
+        'osaka-trip-photos',
+        1
+      );
+
+      r.onupgradeneeded = () => {
+
+        r.result.createObjectStore(
+          'photos',
+          {
+            keyPath: 'id'
+          }
+        );
+
+      };
+
+      r.onsuccess = () => {
+        resolve(r.result);
+      };
+
+      r.onerror = () => {
+        reject(r.error);
+      };
+
+    }
+  );
+
+}
+
+async function photoStore(mode, operation) {
+
+  const d = await db();
+
+  return new Promise((resolve, reject) => {
+
+    const tx = d.transaction(
+      'photos',
+      mode
+    );
+
+    const s = tx.objectStore('photos');
+
+    let req = operation(s);
+
+    req.onsuccess = () => {
+      resolve(req.result);
+    };
+
+    req.onerror = () => {
+      reject(req.error);
+    };
+
+  });
+
+}
+
+
+/* ==========================================
+   20. 사진 첨부
+========================================== */
+
+$('photoInput').addEventListener(
+  'change',
+  async e => {
+
+    const files = [...e.target.files]
+      .filter(f =>
+        f.type.startsWith('image/')
+      );
+
+    let count = 0;
+
+    for (const f of files) {
+
+      if (f.size > 8e6) {
+
+        alert(
+          `${f.name}: 8MB 이하 사진만 저장할 수 있어요.`
+        );
+
+        continue;
+
+      }
+
+      try {
+
+        await photoStore(
+          'readwrite',
+          s => s.put({
+
+            id: crypto.randomUUID(),
+
+            day: state.day,
+
+            name: f.name,
+
+            blob: f,
+
+            added: Date.now()
+
+          })
+        );
+
+        count++;
+
+      } catch (error) {
+
+        alert(
+          '사진 저장에 실패했습니다. 저장 공간을 확인하세요.'
+        );
+
+        break;
+
+      }
+
+    }
+
+    e.target.value = '';
+
+    if (count) {
+
+      alert(
+        `${count}장 저장했습니다.`
+      );
+
+    }
+
+  }
+);
+
+
+/* ==========================================
+   21. 여행 앨범 출력
+========================================== */
+
+let photoUrls = [];
+
+async function renderAlbum() {
+
+  photoUrls.forEach(
+    URL.revokeObjectURL
+  );
+
+  photoUrls = [];
+
+  const host = $('albumContent');
+
+  host.innerHTML =
+    '<p class="muted">사진을 불러오는 중...</p>';
+
+  let photos = [];
+
+  try {
+
+    photos = await photoStore(
+      'readonly',
+      s => s.getAll()
+    );
+
+  } catch (error) {
+
+    host.innerHTML = `
+
+      <p class="notice">
+        이 브라우저에서는 사진 저장소를 사용할 수 없습니다.
+      </p>
+
+    `;
+
+    return;
+
+  }
+
+  host.innerHTML = dates.map(
+    (d, i) => `
+
+      <div
+        class="card"
+        style="margin-bottom:14px"
+      >
+
+        <h3>
+          Day ${i + 1} · 12/${d}
+        </h3>
+
+        <p class="muted">
+          ${esc(state.notes[i] || '메모 없음')}
+        </p>
+
+        <div
+          class="photos"
+          id="photos-${i}"
+        ></div>
+
+      </div>
+
+    `
+  ).join('');
+
+  for (const p of photos) {
+
+    const target = $(
+      `photos-${p.day}`
+    );
+
+    if (!target) {
+      continue;
+    }
+
+    const url = URL.createObjectURL(
+      p.blob
+    );
+
+    photoUrls.push(url);
+
+    const figure =
+      document.createElement('div');
+
+    figure.className = 'photoitem';
+
+    const img =
+      document.createElement('img');
+
+    img.className = 'photo';
+
+    img.src = url;
+
+    img.alt = p.name;
+
+    const btn =
+      document.createElement('button');
+
+    btn.className = 'btn';
+
+    btn.textContent = '삭제';
+
+    btn.type = 'button';
+
+    btn.addEventListener(
+      'click',
+      async () => {
+
+        if (
+          confirm('사진을 삭제할까요?')
+        ) {
+
+          await photoStore(
+            'readwrite',
+            s => s.delete(p.id)
+          );
+
+          renderAlbum();
+
+        }
+
+      }
+    );
+
+    figure.append(
+      img,
+      btn
+    );
+
+    target.append(figure);
+
+  }
+
+}
+
+
+/* ==========================================
+   22. 자동 갱신 및 초기 실행
+========================================== */
+
+// 1분마다 다음 일정 상태 갱신
+setInterval(update, 60000);
+
+// 최초 화면 렌더링
+render();
+
 </script>
 
 </body>
